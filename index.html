@@ -323,6 +323,18 @@ details.sp[open] .chev{transform:rotate(90deg)}
 .sp-wrap canvas{position:absolute;inset:0;touch-action:none}
 .sp-line{position:absolute;left:8%;right:8%;bottom:28%;border-bottom:1.5px solid #c7c7cc;pointer-events:none}
 .sp-hint{position:absolute;left:0;right:0;bottom:calc(28% - 26px);text-align:center;color:#aeaeb2;font-size:13px;pointer-events:none}
+
+/* ===== Assistent ===== */
+h2 .ic:has(use[href="#i-gavel"]){background:#34c759}h2 .ic:has(use[href="#i-car"]){background:#007aff}
+a.rw{text-decoration:none;color:var(--ink)}
+.chk-list{padding:6px 16px 12px}
+.ck{display:flex;gap:12px;align-items:flex-start;margin:0;padding:11px 0;border-bottom:.5px solid var(--line);font-size:15px;color:var(--ink)}
+.ck input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px;accent-color:var(--good);-webkit-appearance:auto;appearance:auto}
+.ck input:checked + span{color:var(--muted);text-decoration:line-through}
+.rw .v.urgent{color:var(--bad);font-weight:700}
+.ios-seg.aus-st{flex-wrap:wrap;margin:4px 0 6px}.ios-seg.aus-st button{flex:1 1 30%;font-size:12px;padding:0 6px}
+.ios-seg button{white-space:nowrap}
+#free-seg button{padding:0 4px;font-size:12px}
 </style>
 </head>
 <body>
@@ -367,6 +379,9 @@ details.sp[open] .chev{transform:rotate(90deg)}
   <symbol id="i-level" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="1.5"/><rect x="9" y="10.3" width="6" height="3.4" rx="1.7"/><path d="M12 10.3v3.4"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c2.5-1.3 5.5-1.3 8 0 2.5-1.3 5.5-1.3 8 0v13c-2.5-1.3-5.5-1.3-8 0-2.5-1.3-5.5-1.3-8 0z"/><path d="M12 5.5v13"/></symbol>
   <symbol id="i-sign" viewBox="0 0 24 24"><path d="M3 17.5c2.5-6 4.5-9 6-9 2 0-1.5 8 .5 8 1.5 0 2.5-4 4-4 1.2 0 .8 2.5 2 2.5 1 0 1.8-1 2.5-1.5"/><path d="M3 21h18"/></symbol>
+  <symbol id="i-gavel" viewBox="0 0 24 24"><path d="m13.5 4.5 6 6M11 7l6 6M12.2 5.8l4.9-1.3-1.3 4.9M7 14l4-4 3 3-4 4zM8.5 15.5 3 21M14 21h7"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16v3h3v-2h10v2h3v-3l-1.5-5.5A2 2 0 0 0 16.6 9H7.4a2 2 0 0 0-1.9 1.5z"/><path d="M4 16h16M6.5 13.5h.01M17.5 13.5h.01M7.5 9 9 5.5h6L16.5 9"/></symbol>
+  <symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2M3 12.5h18M11 12.5v2h2v-2"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
 </svg>
 <div class="sbar"></div>
@@ -400,7 +415,7 @@ details.sp[open] .chev{transform:rotate(90deg)}
 </section>
 
 <!-- ============ KÜCHE ============ -->
-<section id="kue" class="tab-kue">
+<section id="kue" class="tab-free">
 <div class="card" id="kue_head"><h2><svg class="ic"><use href="#i-cloche"/></svg>Küche der Woche</h2><p class="hint" style="margin:0">Lade Angebote …</p></div>
 <div class="card"><h2><svg class="ic"><use href="#i-cart"/></svg>Einkaufsliste</h2><div id="kue_list"></div></div>
 <p class="sec-h">Rezepte der Woche</p>
@@ -408,9 +423,17 @@ details.sp[open] .chev{transform:rotate(90deg)}
 <div class="card" style="margin-top:22px"><h2><svg class="ic"><use href="#i-tag"/></svg>Angebote</h2><div id="kue_ang"></div></div>
 </section>
 
+<!-- ============ ASSISTENT ============ -->
+<div class="ios-seg tab-assist" id="assist-seg" role="tablist">
+  <button data-assist="zvg">Versteigerung</button><button data-assist="aus">Ausschreibung</button><button data-assist="lea">Leasing</button>
+</div>
+<section id="as-zvg" class="tab-assist"></section>
+<section id="as-aus" class="tab-assist"></section>
+<section id="as-lea" class="tab-assist"></section>
+
 <!-- ============ FREIZEIT ============ -->
 <div class="ios-seg tab-free" id="free-seg" role="tablist">
-  <button data-free="rad">Rad</button><button data-free="sch">Schwimmen</button><button data-free="spi">Spiele</button><button data-free="fre">Freunde</button>
+  <button data-free="kue">Küche</button><button data-free="rad">Rad</button><button data-free="sch">Schwimmen</button><button data-free="spi">Spiele</button><button data-free="fre">Freunde</button>
 </div>
 <section id="rad" class="tab-free">
 <div class="stats" id="rad_stats"></div>
@@ -477,11 +500,11 @@ details.sp[open] .chev{transform:rotate(90deg)}
 
 <!-- ============ EINSTELLUNGEN ============ -->
 <section id="set" class="tab-set">
-<div class="card"><div class="about"><img src="icon.svg" alt=""><div><b>Meine App</b><small>Werkstatt · Baustelle · Küche · Freizeit</small></div></div></div>
+<div class="card"><div class="about"><img src="icon.svg" alt=""><div><b>Meine App</b><small>Werkstatt · Baustelle · Assistent · Freizeit</small></div></div></div>
 <div class="card" id="sec_card"></div>
 <div class="card">
   <h2><svg class="ic"><use href="#i-archive"/></svg>Sicherung</h2>
-  <p class="hint" style="margin-top:0">Deine Einträge liegen nur auf diesem Gerät. Die Sicherung enthält Freizeit-Einträge, Rechner-Werte, alle <b>Aufmaße und Abnahmen mit Fotos und Unterschriften</b>. Speichere sie z. B. über „In Dateien sichern“ in iCloud Drive.</p>
+  <p class="hint" style="margin-top:0">Deine Einträge liegen nur auf diesem Gerät. Die Sicherung enthält Freizeit-Einträge, Rechner-Werte, Merk- und Ausschreibungslisten, alle <b>Aufmaße und Abnahmen mit Fotos und Unterschriften</b>. Speichere sie z. B. über „In Dateien sichern“ in iCloud Drive.</p>
   <button class="add" id="bk_exp"><svg class="ic"><use href="#i-share"/></svg>Sicherung erstellen</button>
   <button class="clear" id="bk_imp">Sicherung wiederherstellen</button>
   <input type="file" id="bk_file" accept="application/json,.json" hidden>
@@ -496,7 +519,7 @@ details.sp[open] .chev{transform:rotate(90deg)}
 <nav id="tabbar">
   <button data-tab="work"><svg class="ic"><use href="#i-hammer"/></svg>Werkstatt</button>
   <button data-tab="site"><svg class="ic"><use href="#i-helmet"/></svg>Baustelle</button>
-  <button data-tab="kue"><svg class="ic"><use href="#i-cloche"/></svg>Küche</button>
+  <button data-tab="assist"><svg class="ic"><use href="#i-case"/></svg>Assistent</button>
   <button data-tab="free"><svg class="ic"><use href="#i-sun"/></svg>Freizeit</button>
   <button data-tab="set"><svg class="ic"><use href="#i-gear"/></svg>Einstellungen</button>
 </nav>
@@ -506,6 +529,7 @@ details.sp[open] .chev{transform:rotate(90deg)}
 <script src="baustelle.js"></script>
 <script src="abnahme.js"></script>
 <script src="werkzeuge.js"></script>
+<script src="assistent.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -108,7 +108,7 @@ $('bk_exp').onclick = async () => {
   const btn = $('bk_exp'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Sicherung wird erstellt …';
   try {
     const bs = window.Baustelle ? await window.Baustelle.exportData() : {aufmass: [], fotos: []};
-    const data = {app: 'meine-app', v: 2, erstellt: new Date().toISOString(), daten: D, werte: JSON.parse(localStorage.getItem(KEY) || '{}'), aufmass: bs.aufmass, abnahme: bs.abnahme || [], fotos: bs.fotos};
+    const data = {app: 'meine-app', v: 2, erstellt: new Date().toISOString(), daten: D, werte: JSON.parse(localStorage.getItem(KEY) || '{}'), aufmass: bs.aufmass, abnahme: bs.abnahme || [], fotos: bs.fotos, assistent: window.Assistent ? window.Assistent.export() : null};
     const file = new File([JSON.stringify(data)], 'meine-app-sicherung-' + today() + '.json', {type: 'application/json'});
     const r = await window.ShareFiles({title: 'Sicherung Meine App', text: 'Sicherung vom ' + dt(today()), files: [file]});
     toast(r === 'downloaded' ? 'Sicherung gespeichert' : 'Sicherung bereit');
@@ -126,6 +126,7 @@ $('bk_file').onchange = async ev => {
     if (!confirm('Sicherung laden?\n\nFreizeit-Einträge werden ersetzt.' + (na ? '\n' + na + ' Aufmaß(e)/Abnahme(n) werden hinzugefügt bzw. aktualisiert.' : ''))) { ev.target.value = ''; return; }
     D = clean(j.daten); store(); renderAll();
     let msg = 'Sicherung wiederhergestellt.';
+    if (j.assistent && window.Assistent) { const nz = window.Assistent.import(j.assistent); if (nz) msg += '\n' + nz + ' Einträge aus Merkliste und Ausschreibungen übernommen.'; }
     if (na && window.Baustelle) { const r = await window.Baustelle.importData(j); msg += '\n' + r.aufmass + ' Aufmaß(e), ' + r.abnahme + ' Abnahme(n) und ' + r.fotos + ' Foto(s) übernommen.'; }
     alert(msg);
   } catch (e) { alert('Diese Datei ist keine gültige Sicherung.'); }
@@ -197,20 +198,22 @@ addEventListener('touchend', () => {
 });
 
 // ===== Navigation: Tab-Leiste unten, Segmente in Freizeit =====
-const TITLES = {work: 'Werkstatt', site: 'Baustelle', kue: 'Küche', free: 'Freizeit', set: 'Einstellungen'};
-const TAB_SEC = {work: 'rech', site: 'auf', kue: 'kue', set: 'set'};
-let tab = 'work', freeSub = 'rad', siteSub = 'auf';
+const TITLES = {work: 'Werkstatt', site: 'Baustelle', assist: 'Assistent', free: 'Freizeit', set: 'Einstellungen'};
+const TAB_SEC = {work: 'rech', set: 'set'};
+let tab = 'work', freeSub = 'kue', siteSub = 'auf', assistSub = 'zvg';
 function greet(){ const h = new Date().getHours(); $('greet').textContent = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Guten Tag' : h < 22 ? 'Guten Abend' : 'Gute Nacht'; }
 function show(){
-  const sec = tab === 'free' ? freeSub : tab === 'site' ? siteSub : TAB_SEC[tab];
+  const sec = tab === 'free' ? freeSub : tab === 'site' ? siteSub : tab === 'assist' ? 'as-' + assistSub : TAB_SEC[tab];
   document.querySelectorAll('main > section').forEach(s => s.classList.toggle('on', s.id === sec));
   $('free-seg').style.display = tab === 'free' ? '' : 'none';
+  $('assist-seg').style.display = tab === 'assist' ? '' : 'none';
+  document.querySelectorAll('#assist-seg button').forEach(b => b.classList.toggle('on', b.dataset.assist === assistSub));
   $('site-seg').style.display = tab === 'site' ? '' : 'none';
   document.querySelectorAll('#site-seg button').forEach(b => b.classList.toggle('on', b.dataset.site === siteSub));
   document.querySelectorAll('#free-seg button').forEach(b => b.classList.toggle('on', b.dataset.free === freeSub));
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('title').textContent = TITLES[tab];
-  try { localStorage.setItem(KEY + '-nav', JSON.stringify({tab, freeSub, siteSub})); } catch (e) {}
+  try { localStorage.setItem(KEY + '-nav', JSON.stringify({tab, freeSub, siteSub, assistSub})); } catch (e) {}
 }
 function setTab(t, top = true){ if (!TITLES[t]) t = 'work'; tab = t; show(); if (top) window.scrollTo(0, 0); }
 document.querySelectorAll('#tabbar button').forEach(b => b.addEventListener('click', () => {
@@ -219,9 +222,10 @@ document.querySelectorAll('#tabbar button').forEach(b => b.addEventListener('cli
   setTab(b.dataset.tab);
 }));
 document.querySelectorAll('#free-seg button').forEach(b => b.addEventListener('click', () => { freeSub = b.dataset.free; show(); window.scrollTo(0, 0); }));
+document.querySelectorAll('#assist-seg button').forEach(b => b.addEventListener('click', () => { assistSub = b.dataset.assist; show(); window.scrollTo(0, 0); }));
 document.querySelectorAll('#site-seg button').forEach(b => b.addEventListener('click', () => { siteSub = b.dataset.site; show(); window.scrollTo(0, 0); }));
 try { const n = JSON.parse(localStorage.getItem(KEY + '-nav') || 'null');
-  if (n) { if (TITLES[n.tab]) tab = n.tab; if (['rad', 'sch', 'spi', 'fre'].includes(n.freeSub)) freeSub = n.freeSub; if (['auf', 'abn', 'tools'].includes(n.siteSub)) siteSub = n.siteSub; } } catch (e) {}
+  if (n) { if (TITLES[n.tab]) tab = n.tab; else if (n.tab === 'kue') { tab = 'free'; n.freeSub = 'kue'; } if (['kue', 'rad', 'sch', 'spi', 'fre'].includes(n.freeSub)) freeSub = n.freeSub; if (['zvg', 'aus', 'lea'].includes(n.assistSub)) assistSub = n.assistSub; if (['auf', 'abn', 'tools'].includes(n.siteSub)) siteSub = n.siteSub; } } catch (e) {}
 greet(); setInterval(greet, 600000);
 
 renderAll();
