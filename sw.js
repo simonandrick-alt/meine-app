@@ -1,5 +1,5 @@
-const CACHE = 'meine-app-v21';
-const FILES = ['./', 'index.html', 'app.js', 'lock.js', 'rechner.js', 'pdf.js', 'baustelle.js', 'abnahme.js', 'assistent.js', 'ideen.js', 'radar.js', 'werkzeuge.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'kueche.json', 'fonts/jakarta-400.woff2', 'fonts/jakarta-500.woff2', 'fonts/jakarta-600.woff2', 'fonts/jakarta-700.woff2', 'fonts/jakarta-800.woff2', 'fonts/caveat-brush.woff2'];
+const CACHE = 'meine-app-v22';
+const FILES = ['./', 'index.html', 'app.js', 'lock.js', 'rechner.js', 'pdf.js', 'baustelle.js', 'abnahme.js', 'assistent.js', 'ideen.js', 'radar.js', 'zeichnung.js', 'werkzeuge.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'kueche.json', 'fonts/jakarta-400.woff2', 'fonts/jakarta-500.woff2', 'fonts/jakarta-600.woff2', 'fonts/jakarta-700.woff2', 'fonts/jakarta-800.woff2', 'fonts/caveat-brush.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
   self.skipWaiting();

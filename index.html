@@ -441,6 +441,10 @@ a.rc-btn{background:var(--brass);color:var(--on-brass);border:2px solid var(--tu
 .kick{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:3px;color:#fff;margin-right:5px;vertical-align:1px}
 .k-neu{background:#e03131}.k-hoch{background:#2f9e1f}.k-frist{background:#e8590c}
 a.rad-link{display:flex;align-items:center;justify-content:center;text-decoration:none;margin:8px 0}
+.zei-typ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}.zei-typ .pick{width:100%;margin:0;min-height:44px;padding:4px 6px;font-size:13.5px;line-height:1.15}
+.zei-blatt{padding:6px}.zei-svg{display:block;width:100%;height:auto;border-radius:8px;background:#fff}
+.zei-anz{background:var(--brass)!important;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.zei-mini{min-height:36px;padding:4px 10px;margin:0 0 0 6px;width:auto;flex:none;font-size:14px}
 </style>
 </head>
 <body>
@@ -506,7 +510,9 @@ a.rad-link{display:flex;align-items:center;justify-content:center;text-decoratio
 
 <main>
 <!-- ============ WERKSTATT ============ -->
+<div class="ios-seg tab-work" id="work-seg" role="tablist"><button data-work="rech">Rechner</button><button data-work="zei">Zeichnen</button></div>
 <section id="rech" class="tab-work on"></section>
+<section id="zei" class="tab-work"></section>
 
 <!-- ============ BAUSTELLE ============ -->
 <div class="ios-seg tab-site" id="site-seg" role="tablist">
@@ -647,6 +653,7 @@ a.rad-link{display:flex;align-items:center;justify-content:center;text-decoratio
 <script src="assistent.js"></script>
 <script src="ideen.js"></script>
 <script src="radar.js"></script>
+<script src="zeichnung.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
