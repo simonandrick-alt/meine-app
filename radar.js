@@ -70,7 +70,7 @@
       const known = new Set(L.seen[k]), first = !L.seen[k].length;
       NEU[k] = new Set(items.filter(i => i && typeof i.id === 'string' && (first ? i.neu : !known.has(i.id))).map(i => i.id));
       L.seen[k] = [...new Set([...L.seen[k], ...items.map(i => i.id)])].slice(-3000); L.last[k] = Date.now(); saveL();
-      DATA[k] = d; STATUS[k] = 'ok'; render(k);
+      DATA[k] = d; STATUS[k] = 'ok'; render(k); document.dispatchEvent(new Event('radar:update'));
       if (!still && NEU[k].size) toast(NAME[k] + ': ' + NEU[k].size + ' neu');
     } catch (e) { STATUS[k] = navigator.onLine === false ? 'offline' : 'fehler'; render(k); }
   }
@@ -174,5 +174,5 @@
     });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ['zvg', 'aus', 'lea'].forEach(k => { if (!L.last[k] || Date.now() - L.last[k] > 30 * 60e3) laden(k, true); }); });
   });
-  window.Radar = {reload: () => ['zvg', 'aus', 'lea'].forEach(k => laden(k))};
+  window.Radar = {reload: () => ['zvg', 'aus', 'lea'].forEach(k => laden(k, true)), data: () => ({DATA, NEU})};
 })();

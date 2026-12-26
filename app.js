@@ -179,6 +179,7 @@ async function refresh(){
   const old = K && K.stand + K.woche;
   const t0 = Date.now();
   const ok = await loadKue();
+  try { window.Radar && window.Radar.reload(); } catch (e) {}
   try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch (e) {}
   await new Promise(r => setTimeout(r, Math.max(0, 700 - (Date.now() - t0))));
   ptr.classList.remove('spin'); ptr.style.transform = ''; busy = false;
@@ -200,9 +201,9 @@ addEventListener('touchend', () => {
 });
 
 // ===== Navigation: Tab-Leiste unten, Segmente in Freizeit =====
-const TITLES = {work: 'Werkstatt', site: 'Baustelle', assist: 'Assistent', free: 'Freizeit', set: 'Einstellungen'};
-const TAB_SEC = {set: 'set'};
-let workSub = 'rech', tab = 'work', freeSub = 'kue', siteSub = 'auf', assistSub = 'ide';
+const TITLES = {heute: 'Heute', work: 'Werkstatt', site: 'Baustelle', assist: 'Assistent', free: 'Freizeit', set: 'Einstellungen'};
+const TAB_SEC = {heute: 'heute', set: 'set'};
+let workSub = 'rech', tab = 'heute', freeSub = 'kue', siteSub = 'auf', assistSub = 'ide';
 function greet(){ const h = new Date().getHours(); $('greet').textContent = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Guten Tag' : h < 22 ? 'Guten Abend' : 'Gute Nacht'; }
 function show(){
   const sec = tab === 'work' ? workSub : tab === 'free' ? freeSub : tab === 'site' ? siteSub : tab === 'assist' ? 'as-' + assistSub : TAB_SEC[tab];
@@ -219,7 +220,9 @@ function show(){
   $('title').textContent = TITLES[tab];
   try { localStorage.setItem(KEY + '-nav', JSON.stringify({tab, workSub, freeSub, siteSub, assistSub})); } catch (e) {}
 }
-function setTab(t, top = true){ if (!TITLES[t]) t = 'work'; tab = t; show(); if (top) window.scrollTo(0, 0); }
+function setTab(t, top = true){ if (!TITLES[t]) t = 'heute'; tab = t; show(); if (top) window.scrollTo(0, 0); if (t === 'heute' && window.Heute) window.Heute.render(); }
+window.Nav = {go(t, sub){ if (sub) { if (t === 'work') workSub = sub; else if (t === 'site') siteSub = sub; else if (t === 'assist') assistSub = sub; else if (t === 'free') freeSub = sub; } setTab(t); }};
+$('hdr_set').addEventListener('click', () => setTab(tab === 'set' ? 'heute' : 'set'));
 document.querySelectorAll('#tabbar button').forEach(b => b.addEventListener('click', () => {
   // Nochmal auf den aktiven Tab tippen: zurück nach oben (wie bei iOS)
   if (b.dataset.tab === tab) { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
@@ -230,12 +233,12 @@ document.querySelectorAll('#assist-seg button').forEach(b => b.addEventListener(
 document.querySelectorAll('#site-seg button').forEach(b => b.addEventListener('click', () => { siteSub = b.dataset.site; show(); window.scrollTo(0, 0); }));
 document.querySelectorAll('#work-seg button').forEach(b => b.addEventListener('click', () => { workSub = b.dataset.work; show(); window.scrollTo(0, 0); }));
 try { const n = JSON.parse(localStorage.getItem(KEY + '-nav') || 'null');
-  if (n) { if (TITLES[n.tab]) tab = n.tab; else if (n.tab === 'kue') { tab = 'free'; n.freeSub = 'kue'; } if (['kue', 'rad', 'sch', 'spi', 'fre'].includes(n.freeSub)) freeSub = n.freeSub; if (['ide', 'zvg', 'aus', 'lea'].includes(n.assistSub)) assistSub = n.assistSub; if (['auf', 'abn', 'tools'].includes(n.siteSub)) siteSub = n.siteSub; if (['rech', 'zei'].includes(n.workSub)) workSub = n.workSub; } } catch (e) {}
+  if (n) { tab = 'heute'; if (n.tab === 'kue') n.freeSub = 'kue'; if (['kue', 'rad', 'sch', 'spi', 'fre'].includes(n.freeSub)) freeSub = n.freeSub; if (['ide', 'zvg', 'aus', 'lea'].includes(n.assistSub)) assistSub = n.assistSub; if (['auf', 'abn', 'tools'].includes(n.siteSub)) siteSub = n.siteSub; if (['rech', 'zei'].includes(n.workSub)) workSub = n.workSub; } } catch (e) {}
 greet(); setInterval(greet, 600000);
 
 renderAll();
 setTab(tab);
-const APP_VERSION = '22 · 26.12.2026';
+const APP_VERSION = '23 · 26.12.2026';
 if ($('app_ver')) $('app_ver').textContent = 'Version ' + APP_VERSION;
 if ('serviceWorker' in navigator) {
   // Neue Version: der neue Hintergrunddienst übernimmt sofort, danach lädt die Seite einmal neu
