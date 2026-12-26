@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <script src="lock.js"></script>
 <title>Meine App</title>
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfdf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10160d" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,19 +16,27 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Meine App">
 <style>
-/* ===== iOS-Systemfarben, Tischlerei-Rot als Akzent ===== */
+/* ===== Schriften (lokal, offline) ===== */
+@font-face{font-family:"Jakarta";font-weight:400;font-display:swap;src:url(fonts/jakarta-400.woff2) format("woff2")}
+@font-face{font-family:"Jakarta";font-weight:500;font-display:swap;src:url(fonts/jakarta-500.woff2) format("woff2")}
+@font-face{font-family:"Jakarta";font-weight:600;font-display:swap;src:url(fonts/jakarta-600.woff2) format("woff2")}
+@font-face{font-family:"Jakarta";font-weight:700;font-display:swap;src:url(fonts/jakarta-700.woff2) format("woff2")}
+@font-face{font-family:"Jakarta";font-weight:800;font-display:swap;src:url(fonts/jakarta-800.woff2) format("woff2")}
+@font-face{font-family:"Brush";font-weight:400;font-display:swap;src:url(fonts/caveat-brush.woff2) format("woff2")}
+/* ===== Aquarell: Papier, Wasserfarbe, Tusche, Grün ===== */
 :root{
-  --bg:#f2f2f7; --bg2:rgba(118,118,128,.12); --card:#ffffff; --card2:#f7f7f9; --ink:#000000; --ink2:rgba(60,60,67,.85); --muted:rgba(60,60,67,.6);
-  --brass:#9c1006; --brass2:#9c1006; --brass-dk:#c9b9b0; --line:rgba(60,60,67,.18); --line2:rgba(60,60,67,.29);
-  --good:#34c759; --warn:#ff9500; --bad:#ff3b30; --on-brass:#ffffff; --tint-bg:rgba(156,16,6,.1);
-  --bar:rgba(249,249,249,.86);
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif; --serif:var(--sans);
+  --bg:#fbfdf6; --bg2:#ffffff; --card:rgba(255,255,255,.9); --card2:#f6faef; --ink:#16220f; --ink2:#2f3d27; --muted:#5b6852;
+  --brass:#2f9e1f; --brass2:#1f6f12; --brass-dk:#cfe6bd; --line:rgba(22,34,15,.16); --line2:rgba(22,34,15,.32);
+  --good:#2f9e1f; --warn:#f08c00; --bad:#e03131; --on-brass:#ffffff; --tint-bg:#e3f5d3;
+  --bar:rgba(255,255,255,.92); --tusche:#16220f; --wc-g:rgba(155,225,93,.5); --wc-b:rgba(116,192,252,.32); --wc-y:rgba(255,212,59,.38);
+  --sans:"Jakarta",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif; --serif:var(--sans); --hand:"Brush","Comic Sans MS",cursive;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#000000; --bg2:rgba(118,118,128,.24); --card:#1c1c1e; --card2:#2c2c2e; --ink:#ffffff; --ink2:rgba(235,235,245,.85); --muted:rgba(235,235,245,.6);
-    --brass:#e5463a; --brass2:#ff6a5c; --brass-dk:#5a4a44; --line:rgba(84,84,88,.6); --line2:rgba(84,84,88,.8);
-    --good:#30d158; --warn:#ff9f0a; --bad:#ff453a; --tint-bg:rgba(229,70,58,.18); --bar:rgba(22,22,24,.86); color-scheme:dark; }
+  :root{ --bg:#10160d; --bg2:#1a2216; --card:rgba(28,37,24,.92); --card2:#202b1b; --ink:#eef5e8; --ink2:#d3dfca; --muted:#9fae95;
+    --brass:#8fe36a; --brass2:#b6f29a; --brass-dk:#33452a; --line:rgba(238,245,232,.14); --line2:rgba(238,245,232,.3);
+    --good:#8fe36a; --warn:#ffb347; --bad:#ff6b6b; --on-brass:#10160d; --tint-bg:#24361c;
+    --bar:rgba(20,28,17,.92); --tusche:#dfe9d6; --wc-g:rgba(110,190,70,.22); --wc-b:rgba(80,150,220,.16); --wc-y:rgba(230,190,60,.14); color-scheme:dark; }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -335,10 +343,70 @@ a.rw{text-decoration:none;color:var(--ink)}
 .ios-seg.aus-st{flex-wrap:wrap;margin:4px 0 6px}.ios-seg.aus-st button{flex:1 1 30%;font-size:12px;padding:0 6px}
 .ios-seg button{white-space:nowrap}
 #free-seg button{padding:0 4px;font-size:12px}
+
+/* ===================== E · Aquarell (überschreibt den alten Stil) ===================== */
+body{background-color:var(--bg);background-image:radial-gradient(260px 200px at 92% 6%,var(--wc-g),transparent 70%),radial-gradient(300px 230px at 0% 48%,var(--wc-b),transparent 70%),radial-gradient(280px 220px at 96% 88%,var(--wc-y),transparent 70%);background-attachment:fixed;font-family:var(--sans)}
+.doodles{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5}
+.doodles svg{width:100%;height:100%}
+header p{font:400 22px/1 var(--hand);text-transform:none;letter-spacing:0;color:var(--brass2)}
+header h1{font:400 44px/1 var(--hand);color:var(--brass2);letter-spacing:.005em;transform:rotate(-1.5deg);transform-origin:left}
+.hdr-lock{background:var(--card);border:2px solid var(--tusche);color:var(--ink)}
+/* Kästen wie von Hand umrandet */
+.card,.rows,.stat,details.rez{background:var(--card);border:2px solid var(--tusche);border-radius:14px 18px 12px 16px;box-shadow:none}
+.card:nth-of-type(even),.rows:nth-of-type(even){border-radius:18px 12px 16px 14px}
+.stats{gap:10px}.stat b{color:var(--brass2)}
+h2{font:400 28px/1.1 var(--hand);letter-spacing:.005em;color:var(--brass2)}
+h2 .ic{border-radius:50%;transform:rotate(-6deg);padding:5px;width:32px;height:32px}
+.sec-h,.r-g{font:400 22px/1 var(--hand);text-transform:none;letter-spacing:0;color:var(--brass2);margin:4px 8px 8px}
+.r-h{font:400 22px/1 var(--hand);text-transform:none;color:var(--brass2)}
+label{color:var(--muted);font-weight:600}
+input,select,textarea{background:#fff;border:1.5px solid var(--line2);border-radius:10px 12px 9px 11px}
+@media (prefers-color-scheme: dark){input,select,textarea{background:var(--bg2)}}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--tint-bg);border-color:var(--brass)}
+/* Knöpfe */
+button.add,label.add{background:var(--brass);color:var(--on-brass);border:2px solid var(--tusche);border-radius:12px 16px 11px 14px;font-weight:800}
+button.clear,button.refresh{background:var(--card);color:var(--ink);border:2px solid var(--tusche);border-radius:14px 11px 15px 12px}
+.top-btn{background:var(--tint-bg);color:var(--brass2);border:1.5px solid var(--tusche)}
+button.pick{background:var(--tint-bg);color:var(--brass2);border:2px solid var(--tusche);border-radius:12px 16px 11px 14px}
+button.pick.on{background:var(--brass);color:var(--on-brass)}
+/* Segmente */
+.seg,.ios-seg{background:var(--card);border:2px solid var(--tusche);border-radius:14px 16px 12px 15px;padding:3px}
+.seg button.on,.ios-seg button.on{background:var(--brass);color:var(--on-brass);box-shadow:none;border-radius:10px 12px 9px 11px}
+@media (prefers-color-scheme: dark){.seg button.on,.ios-seg button.on{background:var(--brass)}}
+/* Listen mit Icon-Kacheln */
+.rw .bd{border-bottom:1.5px dashed var(--line2)}
+.rw .tl{border-radius:50%;border:1.5px solid var(--tusche);transform:rotate(-5deg)}
+.rw:nth-child(even) .tl{transform:rotate(4deg)}
+.rw .chev{color:var(--muted)}
+/* Ergebnisse */
+.res{background:var(--card2);border:1.5px dashed var(--line2);border-radius:12px 15px 11px 14px}
+.res .big,.fig-res,.r-sol{font-family:var(--hand);font-weight:400;font-size:32px;color:var(--brass2)}
+.fig-box{background:transparent;border-top:1.5px dashed var(--line2);border-bottom:1.5px dashed var(--line2)}
+.res .row,.list li,.ang,.shop label,.teaser{border-top-style:dashed}
+/* Rubriken-Etiketten */
+.tag{background:var(--brass);color:var(--on-brass);border-radius:4px}
+details.rez summary .e{border-radius:50%;border:1.5px solid var(--tusche);background:#ffd43b;color:#16220f;font-family:var(--hand);font-size:18px;transform:rotate(-6deg)}
+/* Tab-Leiste: gezeichnet */
+#tabbar{background:var(--bar);border-top:2px solid var(--tusche)}
+#tabbar .ic{filter:url(#rough);stroke-width:2}
+#tabbar button.on{color:var(--brass2)}
+#tabbar button.on .ic{fill:var(--tint-bg);stroke-width:2.3}
+#tabbar button{font-weight:700}
+/* Skizzen in Rechner und Aufmaß */
+.sk text{font-family:var(--sans)}
+.sk .tri{fill:var(--wc-g)}
+/* Hinweis-Meldung */
+#toast{background:var(--brass2);color:#fff;border:2px solid var(--tusche);border-radius:14px 18px 12px 16px}
+/* Sperrbildschirm in Grün */
+#lock{background:radial-gradient(240px 200px at 80% 10%,rgba(155,225,93,.35),transparent 70%),radial-gradient(260px 220px at 10% 80%,rgba(116,192,252,.25),transparent 70%),#16220f;border-top:0}
+.lk-title{font:400 30px/1.1 var(--hand)}
+.lk-pad .lk-ok{background:#2f9e1f}
+.lk-dots i{border-color:#c6f09a}.lk-dots i.on{background:#c6f09a}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter>
   <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></symbol>
   <symbol id="i-area" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1"/><path d="M3.5 13 11 5.5M8 18.5 20.5 6M14 18.5l6.5-6.5"/></symbol>
   <symbol id="i-ruler" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1"/><path d="M6 8v3M9.5 8v4.5M13 8v3M16.5 8v4.5M20 8v3"/></symbol>
@@ -385,6 +453,12 @@ a.rw{text-decoration:none;color:var(--ink)}
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
 </svg>
 <div class="sbar"></div>
+<div class="doodles" aria-hidden="true"><svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#9fbf8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter:url(#rough)">
+  <g transform="translate(300 150) rotate(18)"><path d="M0 18l22-16 10 10-8 5 30 35-8 8-32-32-8 6z"/></g>
+  <g transform="translate(20 430) rotate(-10)"><path d="M0 50 50 16l13 8-48 40z"/><path d="M8 58l3 5M16 52l3 5M24 46l3 5M32 40l3 5"/></g>
+  <g transform="translate(290 600) rotate(10)"><path d="M0 54 50 4l18 18-50 50z"/><path d="M10 44l5 5M18 36l4 4M26 28l5 5M34 20l4 4"/></g>
+  <g transform="translate(40 760) rotate(-14)"><path d="M0 60l8-20 34-34 12 12-34 34z"/><path d="M34 6l12 12"/></g>
+</svg></div>
 <div id="ptr"><svg class="ic"><use href="#i-refresh"/></svg></div>
 <div id="toast"></div>
 <header>
@@ -500,7 +574,7 @@ a.rw{text-decoration:none;color:var(--ink)}
 
 <!-- ============ EINSTELLUNGEN ============ -->
 <section id="set" class="tab-set">
-<div class="card"><div class="about"><img src="icon.svg" alt=""><div><b>Meine App</b><small>Werkstatt · Baustelle · Assistent · Freizeit</small><small id="app_ver"></small></div></div></div>
+<div class="card"><div class="about"><img src="icon.svg" alt=""><div><b>Meine App</b><small>Werkstatt · Baustelle · Assistent · Freizeit</small><small id="app_ver" style="display:block"></small></div></div></div>
 <div class="card" id="sec_card"></div>
 <div class="card">
   <h2><svg class="ic"><use href="#i-archive"/></svg>Sicherung</h2>
