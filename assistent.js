@@ -35,19 +35,8 @@
   const field = (g, k, label, o = {}) => `<div class="${o.full ? 'full' : ''}"><label for="as_${g}_${k}">${label}</label><input id="as_${g}_${k}" data-g="${g}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc(A.v[g][k])}" placeholder="${esc(o.ph || '')}"></div>`;
   const val = (g, k, d = 0) => { const x = P(A.v[g][k]); return isFinite(x) ? x : d; };
 
-  // ================= Radare (laufen jeden Montag bei Claude, Treffer auf privater Seite) =================
-  const RADAR = {
-    zvg: ['Versteigerungs-Radar', 'https://claude.ai/artifact/XZ3iyut2WyKVyN2sqoEmep', 'Montag 5:32 Uhr', 'Alle Termine im Umkreis von 100 km auf einer Karte. Neue und geänderte Objekte sind markiert, Hallen und Gewerbe unter Budget kommen als Push.', 'i-gavel'],
-    aus: ['Ausschreibungs-Radar', 'https://claude.ai/artifact/8hJhmLifk4vaWQGE7Qi7bb', 'Montag 6:47 Uhr', 'Theken, Einbauten, Innentüren und Trennwände aus allen großen Vergabeportalen. Neue Treffer sind markiert, mit Frist-Countdown und Radar-Karte.', 'i-doc'],
-    lea: ['Leasing-Radar', 'https://claude.ai/artifact/PttD12KDwXR9hSW3z5CJvA', 'Montag 6:23 Uhr', 'Ranger, Partner, 1er und Transporter von Herstellern, Portalen und Händlern. Schnapper und Angebote unter Budget kommen als Push, dazu der Preisverlauf.', 'i-car']
-  };
-  function montag() { const d = new Date(), n = new Date(d); n.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); const l = new Date(n); l.setDate(n.getDate() - 7); return {letzter: l.toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'}), naechster: n.toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'})}; }
-  function radar(k) { const [t, url, zeit, was, ic] = RADAR[k], m = montag();
-    return `<div class="card radar-card"><div class="rc-h"><span class="rc-ping" aria-hidden="true"><svg class="ic"><use href="#${ic}"/></svg></span><div><span class="tag">Radar aktiv</span><h2 style="margin:4px 0 0">${t}</h2></div></div>
-      <p style="margin:8px 0">${was}</p>
-      <div class="res"><div class="row"><span>Sucht automatisch</span><b>jeden ${zeit}</b></div><div class="row"><span>Letzter Lauf</span><b>Mo, ${m.letzter}</b></div><div class="row"><span>Nächster Lauf</span><b>Mo, ${m.naechster}</b></div></div>
-      <a class="add rc-btn" href="${url}" target="_blank" rel="noopener noreferrer">Radar öffnen</a>
-      <p class="hint" style="margin-bottom:0">Öffnet deine private Radar-Seite in Claude. Nur du kannst sie sehen.</p></div>`; }
+  // Radar-Kasten: wird von radar.js gefüllt
+  function radar(k) { return `<div id="rad-${k}" class="rad-box"></div>`; }
 
   // ================= Zwangsversteigerung =================
   const CHECK = [
