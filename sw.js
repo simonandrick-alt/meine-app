@@ -1,4 +1,4 @@
-const CACHE = 'meine-app-v16';
+const CACHE = 'meine-app-v17';
 const FILES = ['./', 'index.html', 'app.js', 'lock.js', 'rechner.js', 'pdf.js', 'baustelle.js', 'abnahme.js', 'assistent.js', 'werkzeuge.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'kueche.json', 'fonts/lato-300.woff2', 'fonts/lato-400.woff2', 'fonts/lato-700.woff2', 'fonts/lato-900.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -12,7 +12,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  e.respondWith(fetch(e.request).then(r => {
+  // Immer beim Server nachfragen (no-cache), damit Updates sofort ankommen; offline aus dem Speicher
+  e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => {
     if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
   }).catch(() => caches.match(e.request, {ignoreSearch: true})));

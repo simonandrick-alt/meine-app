@@ -230,7 +230,17 @@ greet(); setInterval(greet, 600000);
 
 renderAll();
 setTab(tab);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const APP_VERSION = '17 · 26.12.2026';
+if ($('app_ver')) $('app_ver').textContent = 'Version ' + APP_VERSION;
+if ('serviceWorker' in navigator) {
+  // Neue Version: der neue Hintergrunddienst übernimmt sofort, danach lädt die Seite einmal neu
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; location.reload(); });
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+}
 
 // Klicks zentral verteilen (keine eingebetteten Befehle, damit die Sicherheitsregeln streng sein können)
 document.addEventListener('click', e => {
