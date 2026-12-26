@@ -108,7 +108,7 @@ $('bk_exp').onclick = async () => {
   const btn = $('bk_exp'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Sicherung wird erstellt …';
   try {
     const bs = window.Baustelle ? await window.Baustelle.exportData() : {aufmass: [], fotos: []};
-    const data = {app: 'meine-app', v: 2, erstellt: new Date().toISOString(), daten: D, werte: JSON.parse(localStorage.getItem(KEY) || '{}'), aufmass: bs.aufmass, abnahme: bs.abnahme || [], fotos: bs.fotos, assistent: window.Assistent ? window.Assistent.export() : null};
+    const data = {app: 'meine-app', v: 2, erstellt: new Date().toISOString(), daten: D, werte: JSON.parse(localStorage.getItem(KEY) || '{}'), aufmass: bs.aufmass, abnahme: bs.abnahme || [], fotos: bs.fotos, assistent: window.Assistent ? window.Assistent.export() : null, ideen: window.Ideen ? window.Ideen.export() : null};
     const file = new File([JSON.stringify(data)], 'meine-app-sicherung-' + today() + '.json', {type: 'application/json'});
     const r = await window.ShareFiles({title: 'Sicherung Meine App', text: 'Sicherung vom ' + dt(today()), files: [file]});
     toast(r === 'downloaded' ? 'Sicherung gespeichert' : 'Sicherung bereit');
@@ -126,6 +126,7 @@ $('bk_file').onchange = async ev => {
     if (!confirm('Sicherung laden?\n\nFreizeit-Einträge werden ersetzt.' + (na ? '\n' + na + ' Aufmaß(e)/Abnahme(n) werden hinzugefügt bzw. aktualisiert.' : ''))) { ev.target.value = ''; return; }
     D = clean(j.daten); store(); renderAll();
     let msg = 'Sicherung wiederhergestellt.';
+    if (j.ideen && window.Ideen) { const ni = window.Ideen.import(j.ideen); if (ni) msg += '\n' + ni + ' Ideen übernommen.'; }
     if (j.assistent && window.Assistent) { const nz = window.Assistent.import(j.assistent); if (nz) msg += '\n' + nz + ' Einträge aus Merkliste und Ausschreibungen übernommen.'; }
     if (na && window.Baustelle) { const r = await window.Baustelle.importData(j); msg += '\n' + r.aufmass + ' Aufmaß(e), ' + r.abnahme + ' Abnahme(n) und ' + r.fotos + ' Foto(s) übernommen.'; }
     alert(msg);
@@ -200,7 +201,7 @@ addEventListener('touchend', () => {
 // ===== Navigation: Tab-Leiste unten, Segmente in Freizeit =====
 const TITLES = {work: 'Werkstatt', site: 'Baustelle', assist: 'Assistent', free: 'Freizeit', set: 'Einstellungen'};
 const TAB_SEC = {work: 'rech', set: 'set'};
-let tab = 'work', freeSub = 'kue', siteSub = 'auf', assistSub = 'zvg';
+let tab = 'work', freeSub = 'kue', siteSub = 'auf', assistSub = 'ide';
 function greet(){ const h = new Date().getHours(); $('greet').textContent = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Guten Tag' : h < 22 ? 'Guten Abend' : 'Gute Nacht'; }
 function show(){
   const sec = tab === 'free' ? freeSub : tab === 'site' ? siteSub : tab === 'assist' ? 'as-' + assistSub : TAB_SEC[tab];
@@ -225,12 +226,12 @@ document.querySelectorAll('#free-seg button').forEach(b => b.addEventListener('c
 document.querySelectorAll('#assist-seg button').forEach(b => b.addEventListener('click', () => { assistSub = b.dataset.assist; show(); window.scrollTo(0, 0); }));
 document.querySelectorAll('#site-seg button').forEach(b => b.addEventListener('click', () => { siteSub = b.dataset.site; show(); window.scrollTo(0, 0); }));
 try { const n = JSON.parse(localStorage.getItem(KEY + '-nav') || 'null');
-  if (n) { if (TITLES[n.tab]) tab = n.tab; else if (n.tab === 'kue') { tab = 'free'; n.freeSub = 'kue'; } if (['kue', 'rad', 'sch', 'spi', 'fre'].includes(n.freeSub)) freeSub = n.freeSub; if (['zvg', 'aus', 'lea'].includes(n.assistSub)) assistSub = n.assistSub; if (['auf', 'abn', 'tools'].includes(n.siteSub)) siteSub = n.siteSub; } } catch (e) {}
+  if (n) { if (TITLES[n.tab]) tab = n.tab; else if (n.tab === 'kue') { tab = 'free'; n.freeSub = 'kue'; } if (['kue', 'rad', 'sch', 'spi', 'fre'].includes(n.freeSub)) freeSub = n.freeSub; if (['ide', 'zvg', 'aus', 'lea'].includes(n.assistSub)) assistSub = n.assistSub; if (['auf', 'abn', 'tools'].includes(n.siteSub)) siteSub = n.siteSub; } } catch (e) {}
 greet(); setInterval(greet, 600000);
 
 renderAll();
 setTab(tab);
-const APP_VERSION = '18 · 26.12.2026';
+const APP_VERSION = '19 · 26.12.2026';
 if ($('app_ver')) $('app_ver').textContent = 'Version ' + APP_VERSION;
 if ('serviceWorker' in navigator) {
   // Neue Version: der neue Hintergrunddienst übernimmt sofort, danach lädt die Seite einmal neu

@@ -402,6 +402,21 @@ details.rez summary .e{border-radius:50%;border:1.5px solid var(--tusche);backgr
 .lk-title{font:400 30px/1.1 var(--hand)}
 .lk-pad .lk-ok{background:#2f9e1f}
 .lk-dots i{border-color:#c6f09a}.lk-dots i.on{background:#c6f09a}
+
+/* Ideen */
+.ide-p{color:#fff;font:800 15px/1 var(--sans);display:grid;place-items:center}
+.ide-k{margin:10px 0}.ide-k label{display:flex;justify-content:space-between}.ide-k b{color:var(--brass2);font-size:17px}
+.ide-k input[type=range]{width:100%;accent-color:var(--brass);min-height:36px;padding:0;border:0;background:none}
+.ide-k small{color:var(--muted);font-size:12.5px}
+.ide-st{flex-wrap:wrap;margin-top:10px}
+.ide-top{background:var(--tint-bg)}
+.link-btn{background:none;border:0;color:var(--brass2);font:inherit;text-decoration:underline;padding:4px 0;cursor:pointer}
+#as-ide .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#assist-seg button{font-size:13px;padding-inline:4px}
+.ide-k input[type=range]{-webkit-appearance:none;appearance:none;height:28px}
+.ide-k input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:6px;background:linear-gradient(90deg,#ffc9c9,#ffe066,#b2f2bb);border:1.5px solid var(--tusche)}
+.ide-k input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--brass);border:2px solid var(--tusche)}
+.ide-k label{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -499,8 +514,9 @@ details.rez summary .e{border-radius:50%;border:1.5px solid var(--tusche);backgr
 
 <!-- ============ ASSISTENT ============ -->
 <div class="ios-seg tab-assist" id="assist-seg" role="tablist">
-  <button data-assist="zvg">Versteigerung</button><button data-assist="aus">Ausschreibung</button><button data-assist="lea">Leasing</button>
+  <button data-assist="ide">Ideen</button><button data-assist="zvg">ZVG</button><button data-assist="aus">Ausschreibung</button><button data-assist="lea">Leasing</button>
 </div>
+<section id="as-ide" class="tab-assist"></section>
 <section id="as-zvg" class="tab-assist"></section>
 <section id="as-aus" class="tab-assist"></section>
 <section id="as-lea" class="tab-assist"></section>
@@ -604,6 +620,7 @@ details.rez summary .e{border-radius:50%;border:1.5px solid var(--tusche);backgr
 <script src="abnahme.js"></script>
 <script src="werkzeuge.js"></script>
 <script src="assistent.js"></script>
+<script src="ideen.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
