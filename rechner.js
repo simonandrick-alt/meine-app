@@ -215,6 +215,107 @@
       const ml = b * t * L / 1000 * (1 + z / 100), n = Math.ceil(ml / k - 1e-9), reach = k * 1000 / (b * t) / 1000;
       return {big: n + (n === 1 ? ' Kartusche' : ' Kartuschen'), rows: [['Bedarf', nf(ml, 0) + ' ml'], ['Reichweite je Kartusche', nf(reach, 1) + ' m'], ['Verhältnis Breite : Tiefe', nf(b / t, 1) + ' : 1']]};
     }});
+  // ---- Montage ----
+  const BRM_B = [625, 750, 875, 1000, 1125, 1250], BRM_H = [2000, 2125];
+  const MAUL = [80, 100, 125, 145, 165, 185, 205, 225, 245, 265, 285, 305];
+  def('zar', {g: 'Montage', icon: 'i-door', t: 'Türzarge', d: 'Aus der Wandöffnung: Tür, Zarge, Fuge',
+    f: [{k: 'B', l: 'Wandöffnung Breite', u: 'len', v: 885}, {k: 'H', l: 'Öffnung Höhe ab Fertigfußboden', u: 'len', v: 2010},
+      {k: 'W', l: 'Wanddicke fertig (mit Putz/Fliese)', u: 'len', v: 115}, {k: 'z', l: 'Zarge verstellbar (±mm)', u: 'len', v: 10}],
+    intro: 'Maße an drei Stellen nehmen und das kleinste Maß eingeben. Normgrößen nach DIN 18100/18101 (Baurichtmaß).',
+    calc(g) {
+      const B = g('B'), H = g('H'), W = g('W'), zv = g('z', 0);
+      if (!(B > 0 && H > 0 && W > 0)) return {err: 'Bitte Breite, Höhe und Wanddicke eingeben.'};
+      const brm = BRM_B.filter(x => x <= B).pop(), brh = BRM_H.filter(x => x <= H).pop();
+      if (!brm || !brh) return {err: 'Öffnung kleiner als die kleinste Normtür (625 × 2000). Sondermaß nötig.'};
+      const luftB = B - brm, luftH = H - brh;
+      const maul = MAUL.find(x => x + zv >= W) || null;
+      const fugeS = luftB / 2 + 5, fugeO = luftH + 5;
+      const schaumL = (2 * H + B) * W * Math.max(10, (fugeS + fugeO) / 2) / 1e6 * 0.6; // Liter Fugenvolumen, ca. 60 % füllen
+      const dosen = Math.max(1, Math.ceil(schaumL / 30));
+      const ok = (c, t) => (c ? '✓ ' : '⚠ ') + t;
+      const rows = [['Türblatt Außenmaß (gefälzt)', nf(brm - 15) + ' × ' + nf(brh - 15) + ' mm'], ['Türblatt Falzmaß', nf(brm - 41) + ' × ' + nf(brh - 28) + ' mm'],
+        ['Zargen-Maulweite (nächste ≥ Wand)', maul ? nf(maul) + ' mm' + (zv ? ' (verstellbar bis ' + nf(maul + zv) + ')' : '') : 'Sonderzarge (über 305 mm)'],
+        ['Öffnung Breite', ok(luftB >= 5 && luftB <= 30, nf(luftB) + ' mm über Baurichtmaß')],
+        ['Öffnung Höhe', ok(luftH >= 5 && luftH <= 30, nf(luftH) + ' mm über Baurichtmaß')],
+        ['Montagefuge ca.', nf(fugeS) + ' mm seitlich, ' + nf(fugeO) + ' mm oben'],
+        ['Montageschaum', dosen + ' Dose' + (dosen > 1 ? 'n' : '') + ' (2K-Zargenschaum)'], ['Drückerhöhe', '1050 mm über Fertigfußboden']];
+      let note = 'Bestellmaß: Baurichtmaß + Maulweite + Anschlagseite (DIN links/rechts: Bänder links = DIN links, von der Öffnungsseite gesehen).';
+      if (luftB > 30) note = 'Öffnung deutlich größer als die Norm: nächste Größe prüfen oder seitlich aufdoppeln. ' + note;
+      const sc = 150 / Math.max(B, H) * 1.3, w = B * sc, h = H * sc, bw = brm * sc, bh = brh * sc, x0 = 20, y0 = 10;
+      const svg = `<svg viewBox="0 0 ${w + 60} ${h + 30}" class="sk"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" class="pl"/><rect x="${x0 + (w - bw) / 2}" y="${y0 + h - bh}" width="${bw}" height="${bh}" class="pt"/><text x="${x0 + w / 2}" y="${y0 + h - bh / 2}" text-anchor="middle" font-size="11">${brm} × ${brh}</text><text x="${x0 + w / 2}" y="${y0 + h + 16}" text-anchor="middle" font-size="10">Öffnung ${nf(B)} × ${nf(H)}</text></svg>`;
+      return {big: 'Normtür ' + brm + ' × ' + brh, svg, rows, note};
+    }});
+  def('apl', {g: 'Montage', icon: 'i-panel', t: 'Arbeitsplatten-Ausschnitt', d: 'Spüle und Kochfeld anreißen',
+    f: [{k: 'L', l: 'Platte Länge', u: 'len', v: 2400}, {k: 'T', l: 'Platte Tiefe', u: 'len', v: 600},
+      {k: 'a', l: 'Ausschnitt Breite (Hersteller)', u: 'len', v: 560}, {k: 't', l: 'Ausschnitt Tiefe (Hersteller)', u: 'len', v: 490},
+      {k: 'm', l: 'Mitte Ausschnitt ab linkem Plattenende', u: 'len', v: 900}, {k: 'v', l: 'Abstand Vorderkante', u: 'len', v: 50},
+      {k: 'r', l: 'Eckradius', u: 'len', v: 0}, {k: 'u', l: 'Unterschrank Breite', u: 'len', v: 600, ph: 'optional'}],
+    intro: 'Ausschnittmaße immer aus der Einbauanleitung des Geräts nehmen. Kochfeld: hinten mind. 50 mm Steg zur Wand.',
+    calc(g) {
+      const L = g('L'), T = g('T'), a = g('a'), t = g('t'), m = g('m'), v = g('v', 50), r0 = g('r', 0), u = g('u', 0);
+      if (!(L > 0 && T > 0 && a > 0 && t > 0)) return {err: 'Bitte Platte und Ausschnitt eingeben.'};
+      const x1 = m - a / 2, x2 = m + a / 2, sh = T - v - t;
+      if (x1 < 0 || x2 > L) return {err: 'Ausschnitt ragt über das Plattenende hinaus.'};
+      if (sh < 0) return {err: 'Ausschnitt ist tiefer als die Platte.'};
+      const ok = (c, s) => (c ? '✓ ' : '⚠ ') + s;
+      const rows = [['Anriss links', len(x1) + ' ab linkem Ende'], ['Anriss rechts', len(x2) + ' ab linkem Ende'],
+        ['Anriss vorne', len(v) + ' ab Vorderkante'], ['Anriss hinten', len(v + t) + ' ab Vorderkante'],
+        ['Steg hinten', ok(sh >= 50, len(sh))], ['Steg vorne', ok(v >= 40, len(v))],
+        ['Abstand links / rechts', ok(Math.min(x1, L - x2) >= 100, len(x1) + ' / ' + len(L - x2))]];
+      if (u > 0) rows.push(['Passt in Unterschrank (innen ' + len(u - 38) + ')', ok(a <= u - 38, a <= u - 38 ? 'ja' : 'nein, Ausschnitt breiter als Schrank innen')]);
+      if (r0 > 0) rows.push(['Ecken', 'Radius ' + len(r0) + ' – vorbohren mit Ø ' + len(2 * r0)]);
+      else rows.push(['Ecken', 'Vorbohren Ø 10 mm innen im Ausschnitt, dann Stichsäge']);
+      const sc = 300 / L, H = T * sc, svg = `<svg viewBox="-4 -4 308 ${H + 26}" class="sk"><rect x="0" y="0" width="300" height="${H}" class="pl"/><rect x="${x1 * sc}" y="${sh * sc}" width="${a * sc}" height="${t * sc}" rx="${r0 * sc}" class="pt"/><line x1="${m * sc}" y1="0" x2="${m * sc}" y2="${H}" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/><text x="150" y="${H + 16}" text-anchor="middle" font-size="10">Vorderkante</text></svg>`;
+      return {big: len(x1) + ' bis ' + len(x2), svg, rows, note: 'Schnittkanten im Ausschnitt gegen Feuchtigkeit versiegeln (Lack oder Silikon). Bei Unterbauspülen die Kanten fräsen und abdichten.'};
+    }});
+  def('soc', {g: 'Montage', icon: 'i-miter', t: 'Sockelleisten', d: 'Länge, Leisten, Gehrungen, Clips',
+    f: [{k: 'U', l: 'Wandlängen zusammen (z. B. 4200+3600+4200+3600)', u: 'len', v: 15600, full: 1}, {k: 'tu', l: 'Türöffnungen gesamt abziehen', u: 'len', v: 900},
+      {k: 'ie', l: 'Innenecken', v: 4}, {k: 'ae', l: 'Außenecken', v: 0}, {k: 'L', l: 'Leistenlänge', u: 'len', v: 2400}, {k: 'w', l: 'Längste Wand', u: 'len', v: 4200, ph: 'für Stöße'},
+      {k: 'c', l: 'Clip-Abstand', u: 'len', v: 400}, {k: 'p', l: 'Preis je Leiste (€)', v: '', ph: 'optional'}],
+    calc(g) {
+      const U = g('U'), tu = g('tu', 0), ie = g('ie', 0), ae = g('ae', 0), L = g('L', 2400) || 2400, c = g('c', 400) || 400, p = g('p', 0), wl = g('w', 0);
+      if (!(U > 0)) return {err: 'Bitte die Wandlängen eingeben.'};
+      const netto = U - tu, zug = (ie + ae) * 50, mit = (netto + zug) * 1.05;
+      const leisten = Math.ceil(mit / L), stoss = wl > L ? Math.ceil(wl / L) - 1 : 0, clips = Math.ceil(netto / c) + (ie + ae) * 2 + 2;
+      const rows = [['Leisten à ' + len(L), leisten + ' Stück'], ['Netto-Länge', len(netto)], ['Mit Zugabe (Ecken + 5 %)', len(mit)],
+        ['Gehrungsschnitte 45°', (2 * (ie + ae)) + ' (' + ie + ' Innen-, ' + ae + ' Außenecken)'], ['Stöße an langer Wand', stoss ? stoss + ' × schräg 45° überlappend' : 'keine'],
+        ['Clips / Befestigungen', clips], ['Endkappen an Türen', tu > 0 ? 'ca. ' + 2 * Math.max(1, Math.round(tu / 900)) : '–']];
+      if (p) rows.push(['Preis', eur(leisten * p)]);
+      return {big: leisten + ' Leisten', rows, note: 'Innenecken bei unebenen Wänden besser kappen (Profil ausschneiden) statt auf Gehrung. Die Zugabe rechnet 50 mm je Ecke.'};
+    }});
+  def('rol', {g: 'Montage', icon: 'i-gap', t: 'Rollladenschienen', d: 'Schienenlage, Einlauf, Panzerbreite',
+    f: [{k: 'LB', l: 'Lichte Breite zwischen den Laibungen', u: 'len', v: 1010, full: 1},
+      {k: 'b', l: 'Schienenbreite (Profil, quer zum Fenster)', u: 'len', v: 22}, {k: 'w', l: 'Profilgrund / Wand (nicht nutzbar)', u: 'len', v: 2},
+      {k: 'k', l: 'Schraubenkopf steht nach innen', u: 'len', v: 3}, {k: 'm', l: 'Luft Schiene – Laibung je Seite', u: 'len', v: 2},
+      {k: 's', l: 'Spiel Panzer je Seite', u: 'len', v: 3}, {k: 'h', l: 'Schienenlänge', u: 'len', v: 1300, ph: 'für Bohrungen'},
+      {k: 'a', l: 'Bohrabstand max.', u: 'len', v: 500}],
+    intro: 'Für Schienen, die seitlich in die Laibung geschraubt werden: Die Schraube geht durch den Schienengrund, ihr Kopf steht in die Schiene hinein und nimmt dem Panzer Einlauftiefe weg.',
+    calc(g) {
+      const LB = g('LB'), b = g('b'), w = g('w', 0), k = g('k', 0), m = g('m', 0), s = g('s', 0), h = g('h', 0), a = g('a', 500) || 500;
+      if (!(LB > 0 && b > 0)) return {err: 'Bitte lichte Breite und Schienenbreite eingeben.'};
+      const aussen = LB - 2 * m, innen = aussen - 2 * b, grund = aussen - 2 * w, nutz = b - w - k, panzer = innen + 2 * (nutz - s);
+      if (nutz - s <= 0) return {err: 'Keine Einlauftiefe übrig: Schraubenkopf und Spiel sind größer als die Schiene tief ist.'};
+      const ok = (c, t) => (c ? '✓ ' : '⚠ ') + t;
+      const rows = [['Schienen außen (Kante–Kante)', len(aussen)], ['Schienen innen (Schlitz–Schlitz)', len(innen)], ['Nutgrund bis Nutgrund', len(grund)],
+        ['Nutzbare Einlauftiefe je Seite', ok(nutz - s >= 8, len(nutz) + ' (− Spiel ' + len(s) + ' = ' + len(nutz - s) + ' Panzer-Einstand)')],
+        ['Panzer-Breite', len(panzer)]];
+      if (h > 0) { const n = Math.max(2, Math.ceil((h - 200) / a) + 1), d = (h - 200) / (n - 1); rows.push(['Bohrungen je Schiene', n + ' Stück: 100 von oben/unten, dann alle ' + len(d)]); }
+      if (k > 0) rows.push(['Tipp', 'Senkkopfschrauben verwenden oder ansenken, dann wird der Schraubenkopf-Überstand fast 0 und der Panzer läuft tiefer ein.']);
+      // Detailskizze (nicht maßstäblich): linke Schiene von oben
+      const svg = `<svg viewBox="0 0 320 150" class="sk" font-size="10">
+        <rect x="0" y="10" width="40" height="110" fill="#c9b99a"/><text x="20" y="138" text-anchor="middle">Laibung</text>
+        <path d="M46 20 H150 V40 H62 V90 H150 V110 H46 Z" fill="#dfe6ea" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="46" y="20" width="16" height="90" fill="#b8c2c8" stroke="currentColor" stroke-width="1"/>
+        <rect x="62" y="58" width="12" height="14" fill="#e03131"/><line x1="30" y1="65" x2="74" y2="65" stroke="#e03131" stroke-width="3"/>
+        <rect x="86" y="61" width="210" height="8" fill="#2f9e1f"/><text x="250" y="56" text-anchor="middle" fill="#2f9e1f" font-weight="700">Panzer</text>
+        <line x1="40" y1="128" x2="46" y2="128" stroke="currentColor"/><text x="43" y="148" text-anchor="middle">m</text>
+        <line x1="46" y1="8" x2="150" y2="8" stroke="currentColor"/><line x1="46" y1="4" x2="46" y2="12" stroke="currentColor"/><line x1="150" y1="4" x2="150" y2="12" stroke="currentColor"/><text x="98" y="6" text-anchor="middle">b = ${nf(b, 1)}</text>
+        <text x="54" y="104" text-anchor="middle" font-size="9">w</text><text x="68" y="84" text-anchor="middle" font-size="9" fill="#e03131">k</text>
+        <line x1="74" y1="78" x2="86" y2="78" stroke="#2f9e1f"/><text x="80" y="90" text-anchor="middle" font-size="9" fill="#2f9e1f">s</text>
+        <line x1="86" y1="122" x2="150" y2="122" stroke="#2f9e1f"/><text x="118" y="136" text-anchor="middle" fill="#2f9e1f">Einstand ${nf(nutz - s, 1)}</text>
+        <text x="235" y="100" text-anchor="middle">Panzer gesamt ${nf(panzer)}</text><text x="235" y="114" text-anchor="middle">Schienen innen ${nf(innen)}</text></svg>`;
+      return {big: 'Panzer ' + len(panzer), svg, rows, note: 'Panzerbreite immer mit der Herstellerangabe zum Einstand vergleichen (meist 10–15 mm je Seite). Vorbau-Schienen auf dem Rahmen rechnen anders: sag Bescheid, dann kommt die Variante dazu.'};
+    }});
   def('ang', {g: 'Werkstatt', icon: 'i-doc', t: 'Angebot', d: 'Material + Lohn + MwSt',
     f: [{k: 'm', l: 'Material netto (€)', v: '', ph: 'z. B. 450'}, {k: 'z', l: 'Material-Zuschlag (%)', v: 15},
       {k: 'h', l: 'Stunden', v: '', ph: 'z. B. 12'}, {k: 's', l: 'Stundensatz (€)', v: 58},
@@ -372,6 +473,9 @@
       return svgW(o);
     },
     pla(g, r) { return r.svg || ''; },
+    zar(g, r) { return r.svg || ''; },
+    apl(g, r) { return r.svg || ''; },
+    rol(g, r) { return r.svg || ''; },
     dre(g, r) {
       const s = ['a', 'b', 'c'].map(k => g(k, NaN)), w = ['A', 'B', 'C'].map(k => g(k, NaN));
       const kS = s.map(x => isFinite(x) && x > 0), kW = w.map(x => isFinite(x) && x > 0);
@@ -475,7 +579,7 @@
 
   // ---- Anzeige ----
   // Farben der Icon-Kacheln (iOS-Systemfarben)
-  const COL = {fug: '#5ac8fa', vol: '#a2845e', fla: '#ff9500', lfm: '#ffcc00', pla: '#34c759', dre: '#007aff', win: '#5856d6', geh: '#af52de', ver: '#30b0c7', tre: '#9c1006', obf: '#ff2d55', ang: '#8e8e93'};
+  const COL = {fug: '#5ac8fa', vol: '#a2845e', fla: '#ff9500', lfm: '#ffcc00', pla: '#34c759', dre: '#007aff', win: '#5856d6', geh: '#af52de', ver: '#30b0c7', tre: '#9c1006', obf: '#ff2d55', ang: '#8e8e93', zar: '#a2845e', apl: '#ff9500', soc: '#5856d6', rol: '#30b0c7'};
   const root = () => document.getElementById('rech');
   const unitSeg = () => `<div class="seg" role="group" aria-label="Einheit">${Object.keys(UNITS).map(u => `<button data-unit="${u}" class="${u === S.unit ? 'on' : ''}">${u}</button>`).join('')}</div>`;
   function render() {
