@@ -231,7 +231,7 @@ greet(); setInterval(greet, 600000);
 
 renderAll();
 setTab(tab);
-const APP_VERSION = '19 · 26.12.2026';
+const APP_VERSION = '20 · 26.12.2026';
 if ($('app_ver')) $('app_ver').textContent = 'Version ' + APP_VERSION;
 if ('serviceWorker' in navigator) {
   // Neue Version: der neue Hintergrunddienst übernimmt sofort, danach lädt die Seite einmal neu

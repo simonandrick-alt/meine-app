@@ -417,6 +417,15 @@ details.rez summary .e{border-radius:50%;border:1.5px solid var(--tusche);backgr
 .ide-k input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:6px;background:linear-gradient(90deg,#ffc9c9,#ffe066,#b2f2bb);border:1.5px solid var(--tusche)}
 .ide-k input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--brass);border:2px solid var(--tusche)}
 .ide-k label{margin-bottom:0}
+.radar-card{background:linear-gradient(135deg,var(--tint-bg),var(--card))}
+.rc-h{display:flex;gap:12px;align-items:center}
+.rc-ping{position:relative;width:52px;height:52px;border-radius:50%;background:#16220f;border:2px solid var(--tusche);display:grid;place-items:center;flex:none;overflow:hidden}
+.rc-ping .ic{width:24px;height:24px;color:#b6f29a;position:relative;z-index:1}
+.rc-ping::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px solid rgba(182,242,154,.45)}
+.rc-ping::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(143,227,106,.55),transparent 25%)}
+@media(prefers-reduced-motion:no-preference){.rc-ping::after{animation:rcsw 3s linear infinite}}
+@keyframes rcsw{to{transform:rotate(360deg)}}
+a.rc-btn{background:var(--brass);color:var(--on-brass);border:2px solid var(--tusche);border-radius:12px 16px 11px 14px;font-weight:800;min-height:50px;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px}
 </style>
 </head>
 <body>
@@ -514,7 +523,7 @@ details.rez summary .e{border-radius:50%;border:1.5px solid var(--tusche);backgr
 
 <!-- ============ ASSISTENT ============ -->
 <div class="ios-seg tab-assist" id="assist-seg" role="tablist">
-  <button data-assist="ide">Ideen</button><button data-assist="zvg">ZVG</button><button data-assist="aus">Ausschreibung</button><button data-assist="lea">Leasing</button>
+  <button data-assist="ide">Ideen</button><button data-assist="zvg">ZVG</button><button data-assist="aus">Vergabe</button><button data-assist="lea">Leasing</button>
 </div>
 <section id="as-ide" class="tab-assist"></section>
 <section id="as-zvg" class="tab-assist"></section>

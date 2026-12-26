@@ -35,6 +35,20 @@
   const field = (g, k, label, o = {}) => `<div class="${o.full ? 'full' : ''}"><label for="as_${g}_${k}">${label}</label><input id="as_${g}_${k}" data-g="${g}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc(A.v[g][k])}" placeholder="${esc(o.ph || '')}"></div>`;
   const val = (g, k, d = 0) => { const x = P(A.v[g][k]); return isFinite(x) ? x : d; };
 
+  // ================= Radare (laufen jeden Montag bei Claude, Treffer auf privater Seite) =================
+  const RADAR = {
+    zvg: ['Versteigerungs-Radar', 'https://claude.ai/artifact/XZ3iyut2WyKVyN2sqoEmep', 'Montag 5:32 Uhr', 'Alle Termine im Umkreis von 100 km auf einer Karte. Neue und geänderte Objekte sind markiert, Hallen und Gewerbe unter Budget kommen als Push.', 'i-gavel'],
+    aus: ['Ausschreibungs-Radar', 'https://claude.ai/artifact/8hJhmLifk4vaWQGE7Qi7bb', 'Montag 6:47 Uhr', 'Theken, Einbauten, Innentüren und Trennwände aus allen großen Vergabeportalen. Neue Treffer sind markiert, mit Frist-Countdown und Radar-Karte.', 'i-doc'],
+    lea: ['Leasing-Radar', 'https://claude.ai/artifact/PttD12KDwXR9hSW3z5CJvA', 'Montag 6:23 Uhr', 'Ranger, Partner, 1er und Transporter von Herstellern, Portalen und Händlern. Schnapper und Angebote unter Budget kommen als Push, dazu der Preisverlauf.', 'i-car']
+  };
+  function montag() { const d = new Date(), n = new Date(d); n.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); const l = new Date(n); l.setDate(n.getDate() - 7); return {letzter: l.toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'}), naechster: n.toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'})}; }
+  function radar(k) { const [t, url, zeit, was, ic] = RADAR[k], m = montag();
+    return `<div class="card radar-card"><div class="rc-h"><span class="rc-ping" aria-hidden="true"><svg class="ic"><use href="#${ic}"/></svg></span><div><span class="tag">Radar aktiv</span><h2 style="margin:4px 0 0">${t}</h2></div></div>
+      <p style="margin:8px 0">${was}</p>
+      <div class="res"><div class="row"><span>Sucht automatisch</span><b>jeden ${zeit}</b></div><div class="row"><span>Letzter Lauf</span><b>Mo, ${m.letzter}</b></div><div class="row"><span>Nächster Lauf</span><b>Mo, ${m.naechster}</b></div></div>
+      <a class="add rc-btn" href="${url}" target="_blank" rel="noopener noreferrer">Radar öffnen</a>
+      <p class="hint" style="margin-bottom:0">Öffnet deine private Radar-Seite in Claude. Nur du kannst sie sehen.</p></div>`; }
+
   // ================= Zwangsversteigerung =================
   const CHECK = [
     ['gut', 'Gutachten im ZVG-Portal vollständig gelesen (Baujahr, Schäden, Baulasten)'],
@@ -48,7 +62,7 @@
   ];
   function renderZvg() {
     const el = $('as-zvg'); if (!el) return;
-    el.innerHTML = `<div class="card"><h2><svg class="ic"><use href="#i-gavel"/></svg>Bieten kalkulieren</h2>
+    el.innerHTML = radar('zvg') + `<p class="sec-h">Selbst rechnen</p><div class="card"><h2><svg class="ic"><use href="#i-gavel"/></svg>Bieten kalkulieren</h2>
       <div class="grid">${field('zvg', 'vw', 'Verkehrswert (€)')}${field('zvg', 'geb', 'Mein Gebot (€)')}
         ${field('zvg', 'rechte', 'Bestehende Rechte (€)', {ph: 'laut Gericht'})}${field('zvg', 'san', 'Sanierung (€)')}
         ${field('zvg', 'grest', 'Grunderwerbsteuer (%)')}${field('zvg', 'neben', 'Gericht + Grundbuch (%)')}</div>
@@ -71,8 +85,7 @@
       <div class="rows">
         ${link('https://www.zvg-portal.de', 'ZVG-Portal', 'Alle Termine in Deutschland, mit Gutachten und Fotos', '#34c759', 'i-gavel')}
         ${link('https://www.ag-siegen.nrw.de/behoerde/zvg_termine/index.php', 'Amtsgericht Siegen', 'Die nächsten 10 Termine', '#007aff', 'i-info')}
-      </div>
-      <p class="hint" style="margin:-8px 16px 0">Neue Objekte unter 40.000 € in Siegen meldet dir zusätzlich die wöchentliche Prüfung am Montagabend.</p>`;
+      </div>`;
     calcZvg();
   }
   function link(href, t, d, c, ic) { return `<a class="rw" href="${href}" target="_blank" rel="noopener noreferrer"><span class="tl" style="background:${c}"><svg class="ic"><use href="#${ic}"/></svg></span><span class="bd"><span class="tx"><b>${esc(t)}</b><small>${esc(d)}</small></span><svg class="ic chev"><use href="#i-chev"/></svg></span></a>`; }
@@ -105,12 +118,12 @@
         ${d !== null && ['pruefen', 'kalk'].includes(a.st) ? `<span class="v ${urgent ? 'urgent' : ''}">${d < 0 ? 'abgelaufen' : d === 0 ? 'heute' : 'noch ' + d + ' T.'}</span>` : `<span class="v">${AST[a.st][0]}</span>`}<svg class="ic chev"><use href="#i-chev"/></svg></span></summary>
         <div class="sp-in"><div class="ios-seg aus-st">${Object.entries(AST).map(([k, [t]]) => `<button data-ast="${a.id}" data-v="${k}" class="${a.st === k ? 'on' : ''}">${t}</button>`).join('')}</div>
         ${a.notiz ? `<p class="hint">${esc(a.notiz)}</p>` : ''}<button class="clear auf-del" data-adel="${a.id}">Löschen</button></div></details>`; };
-    el.innerHTML = `<div class="stats"><div class="stat"><b>${open.length}</b><span>offen</span></div><div class="stat"><b>${sent ? nf(wins / sent * 100, 0) + ' %' : '–'}</b><span>Zuschlagsquote</span></div></div>
+    el.innerHTML = radar('aus') + `<p class="sec-h">Meine Angebote</p><div class="stats"><div class="stat"><b>${open.length}</b><span>offen</span></div><div class="stat"><b>${sent ? nf(wins / sent * 100, 0) + ' %' : '–'}</b><span>Zuschlagsquote</span></div></div>
       <p class="sec-h">Fristen</p>
       ${open.length ? `<div class="rows">${open.map(item).join('')}</div>` : '<div class="card"><p class="empty" style="margin:0">Keine offenen Ausschreibungen.</p></div>'}
       <div class="card"><h2><svg class="ic"><use href="#i-plus"/></svg>Ausschreibung eintragen</h2><div class="grid">
         <div class="full"><label for="as_a_titel">Titel / Gewerk</label><input id="as_a_titel" type="text" placeholder="z. B. Tischlerarbeiten Innentüren Grundschule"></div>
-        <div class="full"><label for="as_a_stelle">Vergabestelle</label><input id="as_a_stelle" type="text" placeholder="z. B. Stadt Siegen"></div>
+        <div class="full"><label for="as_a_stelle">Vergabestelle</label><input id="as_a_stelle" type="text" placeholder="z. B. Stadtverwaltung"></div>
         <div><label for="as_a_frist">Abgabefrist</label><input id="as_a_frist" type="datetime-local"></div>
         <div><label for="as_a_summe">Angebot (€)</label><input id="as_a_summe" type="text" inputmode="decimal" placeholder="optional"></div>
         <div class="full"><label for="as_a_notiz">Notiz</label><input id="as_a_notiz" type="text" placeholder="Vergabenummer, Besichtigung, Bieterfragen bis …"></div></div>
@@ -137,7 +150,7 @@
   // ================= Leasing =================
   function renderLea() {
     const el = $('as-lea'); if (!el) return;
-    el.innerHTML = `<div class="card"><h2><svg class="ic"><use href="#i-car"/></svg>Leasingrechner</h2>
+    el.innerHTML = radar('lea') + `<p class="sec-h">Selbst rechnen</p><div class="card"><h2><svg class="ic"><use href="#i-car"/></svg>Leasingrechner</h2>
       <div class="grid">${field('lea', 'preis', 'Kaufpreis netto (€)')}${field('lea', 'sz', 'Sonderzahlung (€)')}
         ${field('lea', 'lz', 'Laufzeit (Monate)')}${field('lea', 'rw', 'Restwert (% vom Preis)')}
         ${field('lea', 'zins', 'Zinssatz Leasing (% p. a.)')}${field('lea', 'kzins', 'Zinssatz Kredit (% p. a.)')}</div>
